@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>나만의 RAG 서비스</title>
+  <style>
+    body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+    section { border: 1px solid #ddd; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+    input[type=text], input[type=password] { padding: 8px; border: 1px solid #bbb; border-radius: 6px; width: 60%; }
+    button { padding: 8px 14px; border: 0; border-radius: 6px; background: #4a7bd0; color: #fff; cursor: pointer; }
+    pre { white-space: pre-wrap; background: #f6f6f6; padding: 12px; border-radius: 8px; }
+    .hidden { display: none; }
+    .msg { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>📚 나만의 RAG 서비스</h1>
+
+  <!-- ① 로그인 -->
+  <section id="login-box">
+    <h2>로그인</h2>
+    <p><input type="text" id="username" placeholder="아이디"></p>
+    <p><input type="password" id="password" placeholder="비밀번호"></p>
+    <button onclick="login()">로그인</button>
+    <p id="login-msg" class="msg"></p>
+  </section>
+
+  <div id="main" class="hidden">
+    <p><b id="who"></b>님 환영합니다 <button onclick="logout()">로그아웃</button></p>
+
+    <!-- ② 업로드 -->
+    <section>
+      <h2>1. PDF 업로드</h2>
+      <input type="file" id="pdf" accept=".pdf">
+      <button onclick="upload()">업로드</button>
+      <p id="upload-msg" class="msg"></p>
+    </section>
+
+    <!-- ③ 질문 -->
+    <section>
+      <h2>2. 질문하기</h2>
+      <input type="text" id="question" placeholder="문서에 대해 질문하세요">
+      <button onclick="ask()">질문</button>
+      <pre id="answer"></pre>
+      <details>
+        <summary>근거 보기</summary>
+        <pre id="refer"></pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function showMain(name) {
+      $("login-box").classList.add("hidden");
+      $("main").classList.remove("hidden");
+      $("who").textContent = name;
+    }
+
+    // 페이지를 열면 쿠키가 있는지 /me로 확인
+    async function checkLogin() {
+      const r = await fetch("/me");
+      if (r.ok) {
+        const d = await r.json();
+        showMain(d.username);
+      }
+    }
+
+    async function login() {
+      const r = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: $("username").value, password: $("password").value }),
+      });
+      const d = await r.json();
+      if (d.ok) showMain(d.username);
+      else $("login-msg").textContent = "아이디 또는 비밀번호를 확인하세요";
+    }
+
+    async function logout() {
+      await fetch("/logout", { method: "POST" });
+      location.reload();
+    }
+
+    async function upload() {
+      const file = $("pdf").files[0];
+      if (!file) { $("upload-msg").textContent = "PDF를 선택하세요"; return; }
+      const form = new FormData();
+      form.append("file", file);          // 서버의 file: UploadFile 과 이름이 같아야 함
+      $("upload-msg").textContent = "업로드 중... (임베딩에 시간이 걸려요)";
+      const r = await fetch("/upload", { method: "POST", body: form });
+      const d = await r.json();
+      $("upload-msg").textContent = r.ok ? "✅ " + d.chunks + "개 조각으로 저장 완료" : "❌ " + d.detail;
+    }
+
+    async function ask() {
+      const q = $("question").value.trim();
+      if (!q) return;
+      $("answer").textContent = "답변 생성 중...";
+      $("refer").textContent = "";
+      const r = await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q }),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        $("answer").textContent = d.answer.response;
+        $("refer").textContent = d.answer.refer.join("\n\n---\n\n");
+      } else {
+        $("answer").textContent = "❌ " + d.detail;
+      }
+    }
+
+    // Enter 키로 질문
+    $("question").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+
+    checkLogin();
+  </script>
+</body>
+</html>

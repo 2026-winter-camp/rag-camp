@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>교내 분실물 찾기</title>
+  <style>
+    body { font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; color: #222; }
+    form { border: 1px solid #ddd; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+    input { padding: 8px; margin: 4px 4px 4px 0; }
+    button { padding: 9px 16px; border: 0; border-radius: 6px; background: #2f6fb3; color: #fff; cursor: pointer; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+    .card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .card p { margin: 10px 12px; }
+  </style>
+</head>
+<body>
+  <h1>🔍 교내 분실물 찾기</h1>
+  <p>등록된 분실물 {{ count }}개</p>
+
+  <form action="/search" method="post" enctype="multipart/form-data">
+    <h2>찾기</h2>
+    <input name="query" placeholder="예: 검은색 우산">
+    또는 비슷한 사진 <input type="file" name="photo" accept="image/*,.heic">
+    <button>검색</button>
+  </form>
+
+  {% if items is defined %}
+    <h2>"{{ title }}" 검색 결과</h2>
+    {% if items %}
+      <p>비슷한 순서대로 보여드려요.</p>
+      <div class="cards">
+        {% for item in items %}
+        <div class="card">
+          <img src="/photos/{{ item.file }}" alt="분실물 사진">
+          <p><b>{{ item.place }}</b> · {{ item.date }}<br>유사도 {{ item.score }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>비슷한 분실물이 없습니다.</p>
+    {% endif %}
+  {% endif %}
+
+  <form action="/register" method="post" enctype="multipart/form-data">
+    <h2>분실물 등록</h2>
+    <input type="file" name="photo" accept="image/*,.heic" required>
+    <input name="place" placeholder="주운 장소" required>
+    <input name="date" type="date" required>
+    <button>등록</button>
+  </form>
+</body>
+</html>

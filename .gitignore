@@ -1,0 +1,16 @@
+# API 키 - 절대 올리지 않기
+.env
+
+# 분실물 사진 - 개인정보가 찍혔을 수 있음
+raw/
+test/
+photos/
+
+# 용량이 큰 모델과 벡터DB, 임시파일
+hf_cache/
+chroma_data/
+.ipynb_checkpoints/
+__pycache__/
+
+# PDF는 저작권이 있을 수 있으므로 제외
+*.pdf

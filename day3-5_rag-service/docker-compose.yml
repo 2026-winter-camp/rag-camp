@@ -1,0 +1,25 @@
+services:
+  # RAG 서버
+  rag_server:
+    build: ./rag_server
+    container_name: rag_server
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./rag_server/chroma_data:/app/chroma_data   # 벡터DB는 내 컴퓨터에 남기기
+    env_file:
+      - ../.env                    # GEMINI·ANTHROPIC 키, LLM_PROVIDER 전달
+    environment:
+      - PYTHONUNBUFFERED=1         # print가 바로 로그에 보이게
+
+  # 백엔드 서버
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - rag_server                 # rag_server를 먼저 켜고 backend를 켜라
+    environment:
+      - RAG_SERVER_URL=http://rag_server:8888   # 컨테이너끼리는 서비스 이름으로 통신
+      - PYTHONUNBUFFERED=1
