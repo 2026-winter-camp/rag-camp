@@ -8,16 +8,15 @@
 
 1. 이 페이지 위쪽의 **Use this template → Create a new repository**를 누른다.
 2. **Owner는 내 계정**, 이름은 `rag-camp`, 공개 범위는 **Private**을 고르고 만든다.
-3. 터미널(Mac) 또는 PowerShell(Windows)에서 내 저장소를 홈 폴더로 내려받는다. `내아이디`는 내 GitHub 아이디로 바꾼다.
+3. VS Code의 명령 팔레트(Mac `⌘⇧P`, Windows `Ctrl+Shift+P`)에서 **Git: Clone → Clone from GitHub**를 고른다. 로그인한 뒤 내 `rag-camp`를 선택하고 **홈 폴더**에 저장한다.
+4. VS Code에서 폴더를 열고, 터미널에서 키 파일을 만든다.
 
 ```bash
-cd ~
-git clone https://github.com/내아이디/rag-camp.git
-cd rag-camp
+cd ~/rag-camp
 cp .env.example .env
 ```
 
-4. VS Code에서 `rag-camp` 폴더를 열고, `.env`에 선생님이 나눠준 키를 입력한다.
+5. `.env`에 선생님이 나눠준 키를 입력한다.
 
 ## 폴더 안내
 
@@ -32,13 +31,13 @@ cp .env.example .env
 ## 제출하기
 
 1. 내 저장소의 **Settings → Collaborators**에서 선생님을 초대한다.
-2. 코드를 커밋하고 올린다.
+2. VS Code 터미널에서 코드를 커밋하고 올린다.
 
 ```bash
 cd ~/rag-camp
 git status        # .env가 목록에 없는지 꼭 확인!
 git add .
-git commit -m "3일차 rag_server"
+git commit -m "1~3일차 실습"
 git push
 ```
 
